@@ -62,4 +62,18 @@ return [
         'email_claims' => array_filter(array_map('trim', explode(',', env('BPS_SSO_EMAIL_CLAIMS', 'email')))),
     ],
 
+    'whatsapp' => [
+        // Gateway Baileys self-hosted (lihat wa-gateway/README.md).
+        'enabled' => (bool) env('WA_ENABLED', false),
+        'url' => env('WA_GATEWAY_URL', 'http://127.0.0.1:3000'),
+        'token' => env('WA_GATEWAY_TOKEN'),
+        'timeout' => (int) env('WA_GATEWAY_TIMEOUT', 5),
+        // ID grup WA Tim Umum (xxx@g.us). Bila diisi, notifikasi SIGAP baru hanya dikirim ke grup ini.
+        'sigap_group' => env('WA_SIGAP_GROUP'),
+        // ID grup WA Tim Jarkom. Bila diisi, laporan Perangkat TI & pengajuan Zoom baru hanya dikirim ke grup ini.
+        'jarkom_group' => env('WA_JARKOM_GROUP'),
+        // ID grup WA peninjau Ruang Jambi. Bila diisi, kabar untuk peninjau hanya dikirim ke grup ini.
+        'ruang_jambi_group' => env('WA_RUANG_JAMBI_GROUP'),
+    ],
+
 ];
