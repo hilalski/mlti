@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.sienta')
 @section('title', 'Permintaan Barang | SIENTA')
 @section('content')
     <div class="pagetitle">

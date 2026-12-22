@@ -92,6 +92,10 @@
                 <div class="card-top"><span class="service-icon"><i class="bi bi-file-earmark-text"></i></span><span class="access"><i class="bi bi-lock-fill me-1"></i>Akses Internal</span></div>
                 <div class="service-content"><div class="service-category">ADMINISTRASI PEGAWAI</div><h3>Surat Tugas</h3><p>Layanan pengajuan dan pengelolaan surat tugas pegawai dalam satu alur digital.</p><span class="card-link">Buka layanan Surat Tugas <i class="bi bi-arrow-right"></i></span></div>
             </a>
+            <a class="service-card" href="{{ route('sienta.create') }}">
+                <div class="card-top"><span class="service-icon"><i class="bi bi-box-seam"></i></span><span class="access"><i class="bi bi-lock-fill me-1"></i>Akses Internal</span></div>
+                <div class="service-content"><div class="service-category">PERSEDIAAN KANTOR</div><h3>SIENTA</h3><p>Permintaan barang persediaan dan ATK, pemantauan status permintaan, serta pengelolaan stok gudang.</p><span class="card-link">Buka layanan SIENTA <i class="bi bi-arrow-right"></i></span></div>
+            </a>
             <div class="service-card coming">
                 <div class="card-top"><span class="service-icon"><i class="bi bi-grid"></i></span><span class="access">SEGERA HADIR</span></div>
                 <div class="service-content"><div class="service-category">LAYANAN TERINTEGRASI</div><h3>Layanan lainnya</h3><p>Ruang untuk sistem dan layanan internal BPS Provinsi Jambi berikutnya.</p><span class="card-link">Layanan baru akan ditambahkan <i class="bi bi-plus-circle"></i></span></div>

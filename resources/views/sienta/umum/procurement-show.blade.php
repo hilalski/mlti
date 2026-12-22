@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.sienta')
 @section('title', 'KAK '.$procurement->kode.' | SIENTA')
 @php($rp = fn ($n) => 'Rp '.number_format($n, 0, ',', '.'))
 @section('content')

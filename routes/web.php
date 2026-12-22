@@ -17,6 +17,7 @@ use App\Http\Controllers\Umum\MeetingRoomController;
 use App\Http\Controllers\Umum\RoomBookingReviewController;
 use App\Http\Controllers\Umum\SientaAdminController;
 use App\Models\Booking;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Central internal services portal
@@ -29,6 +30,46 @@ Route::post('/login/verify', [QrLoginController::class, 'verify'])->name('login.
 Route::get('/login/sso/bps', [BpsSsoController::class, 'redirect'])->name('login.sso.redirect');
 Route::get('/login/sso/bps/callback', [BpsSsoController::class, 'callback'])->name('login.sso.callback');
 Route::post('/logout', [QrLoginController::class, 'logout'])->name('logout');
+
+// SIENTA (permintaan & persediaan ATK): aplikasi tersendiri di portal, memakai sesi login yang sama.
+Route::prefix('sienta')->middleware('auth')->group(function () {
+    Route::as('sienta.')->controller(SientaController::class)->group(function () {
+        Route::get('/', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/riwayat', 'history')->name('history');
+        Route::get('/riwayat/{sientaRequest}', 'show')->name('show');
+        Route::post('/riwayat/{sientaRequest}/batal', 'cancel')->name('cancel');
+    });
+
+    // Tim Umum: gudang persediaan ATK
+    Route::prefix('kelola')->middleware('umum')->as('umum.sienta.')->controller(SientaAdminController::class)->group(function () {
+        Route::get('/', 'dashboard')->name('dashboard');
+        Route::get('/permintaan', 'requests')->name('requests');
+        Route::get('/permintaan/{sientaRequest}', 'requestShow')->name('requests.show');
+        Route::post('/permintaan/{sientaRequest}', 'decide')->name('requests.decide');
+        Route::get('/barang', 'items')->name('items');
+        Route::post('/barang', 'itemStore')->name('items.store');
+        Route::put('/barang/{item}', 'itemUpdate')->name('items.update');
+        Route::post('/barang/{item}/toggle', 'itemToggle')->name('items.toggle');
+        Route::get('/barang-masuk', 'incoming')->name('incoming');
+        Route::post('/barang-masuk', 'incomingStore')->name('incoming.store');
+        Route::get('/pengadaan', 'procurement')->name('procurement');
+        Route::post('/pengadaan', 'procurementStore')->name('procurement.store');
+        Route::get('/pengadaan/{procurement}', 'procurementShow')->name('procurement.show');
+        Route::post('/pengadaan/{procurement}/tolak', 'procurementReject')->name('procurement.reject');
+        Route::get('/laporan', 'reports')->name('reports');
+        Route::get('/laporan/ekspor', 'reportsExport')->name('reports.export');
+    });
+});
+
+// URL lama SIENTA (di bawah /mlti) masih tersimpan di notifikasi dan email yang sudah terkirim.
+foreach (['mlti/umum/sienta' => 'sienta/kelola', 'mlti/sienta' => 'sienta'] as $old => $new) {
+    Route::get($old.'/{path?}', function (Request $request, string $path = '') use ($new) {
+        $query = $request->getQueryString();
+
+        return redirect(rtrim("/{$new}/{$path}", '/').($query ? '?'.$query : ''), 301);
+    })->where('path', '.*');
+}
 
 // MLTI application routes share the portal's authentication session.
 Route::prefix('mlti')->group(function () {
@@ -80,15 +121,6 @@ Route::prefix('mlti')->group(function () {
             Route::get('/{booking}/dokumen/{document}', 'document')->whereIn('document', array_keys(Booking::DOCUMENTS))->name('document');
         });
 
-        // SIENTA (permintaan barang persediaan / ATK)
-        Route::prefix('sienta')->as('sienta.')->controller(SientaController::class)->group(function () {
-            Route::get('/', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::get('/riwayat', 'history')->name('history');
-            Route::get('/riwayat/{sientaRequest}', 'show')->name('show');
-            Route::post('/riwayat/{sientaRequest}/batal', 'cancel')->name('cancel');
-        });
-
         // Notifikasi milik pengguna (laporan perangkat, Ruang Jambi, dll.)
         Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifikasi/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
@@ -114,26 +146,6 @@ Route::prefix('mlti')->group(function () {
         Route::get('/laporan-sigap', [SigapController::class, 'adminIndex'])->name('complaints');
         Route::get('/laporan-sigap/{complaint}', [SigapController::class, 'adminShow'])->name('complaints.show');
         Route::patch('/laporan-sigap/{complaint}', [SigapController::class, 'adminUpdate'])->name('complaints.update');
-
-        // SIENTA: gudang persediaan ATK
-        Route::prefix('sienta')->as('sienta.')->controller(SientaAdminController::class)->group(function () {
-            Route::get('/', 'dashboard')->name('dashboard');
-            Route::get('/permintaan', 'requests')->name('requests');
-            Route::get('/permintaan/{sientaRequest}', 'requestShow')->name('requests.show');
-            Route::post('/permintaan/{sientaRequest}', 'decide')->name('requests.decide');
-            Route::get('/barang', 'items')->name('items');
-            Route::post('/barang', 'itemStore')->name('items.store');
-            Route::put('/barang/{item}', 'itemUpdate')->name('items.update');
-            Route::post('/barang/{item}/toggle', 'itemToggle')->name('items.toggle');
-            Route::get('/barang-masuk', 'incoming')->name('incoming');
-            Route::post('/barang-masuk', 'incomingStore')->name('incoming.store');
-            Route::get('/pengadaan', 'procurement')->name('procurement');
-            Route::post('/pengadaan', 'procurementStore')->name('procurement.store');
-            Route::get('/pengadaan/{procurement}', 'procurementShow')->name('procurement.show');
-            Route::post('/pengadaan/{procurement}/tolak', 'procurementReject')->name('procurement.reject');
-            Route::get('/laporan', 'reports')->name('reports');
-            Route::get('/laporan/ekspor', 'reportsExport')->name('reports.export');
-        });
 
         // Ruang Jambi: kelola ruang, fasilitas, maintenance (didaftarkan sebelum /{booking})
         Route::prefix('ruang-jambi/kelola')->as('ruang.manage')->controller(MeetingRoomController::class)->group(function () {

@@ -6,7 +6,7 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
   <title>@yield('title', 'Sistem Pelaporan Kerusakan TI')</title>
-  <meta content="Sistem Pelaporan Kerusakan TI dan Monitoring Perbaikan" name="description">
+  <meta content="@yield('description', 'Sistem Pelaporan Kerusakan TI dan Monitoring Perbaikan')" name="description">
   <meta content="ti, kerusakan, BPS, jarkom" name="keywords">
 
   <!-- Favicons -->
@@ -39,7 +39,9 @@
   @include('layouts.partials.header')
 
   <!-- Include Sidebar -->
-  @include('layouts.partials.sidebar')
+  @section('sidebar')
+    @include('layouts.partials.sidebar')
+  @show
 
   <!-- Main Content -->
   <main id="main" class="main flex-grow-1">

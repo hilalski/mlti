@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Tunnel lokal (mis. ngrok) meneruskan HTTPS lewat header X-Forwarded-*
+        $middleware->trustProxies(at: '127.0.0.1');
+
         $middleware->alias([
             'jarkom' => \App\Http\Middleware\JarkomMiddleware::class,
             'umum' => \App\Http\Middleware\UmumMiddleware::class,

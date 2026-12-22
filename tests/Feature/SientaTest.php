@@ -168,7 +168,10 @@ class SientaTest extends TestCase
         $this->assertFalse($pen->fresh()->aktif);
 
         foreach (['dashboard', 'requests', 'items', 'incoming', 'procurement', 'reports'] as $page) {
-            $this->actingAs($this->umum)->get(route('umum.sienta.'.$page))->assertOk();
+            $html = $this->actingAs($this->umum)->get(route('umum.sienta.'.$page))->assertOk()->getContent();
+            $html = str($html)->between('id="sidebar-nav"', '</aside>')->toString();
+            $this->assertSame(1, substr_count($html, 'class="nav-link active" href="'), "Tepat satu menu aktif di {$page}.");
+            $this->assertStringContainsString('class="nav-link active" href="'.route('umum.sienta.'.$page).'"', $html);
         }
         $this->actingAs($this->umum)->get(route('umum.sienta.reports', ['tab' => 'kartu', 'barang' => $pen->id]))
             ->assertOk()->assertSee('Stok awal');
@@ -178,6 +181,28 @@ class SientaTest extends TestCase
 
     public function test_employee_cannot_open_umum_pages(): void
     {
-        $this->actingAs($this->employee)->get(route('umum.sienta.dashboard'))->assertRedirect(route('dashboard'));
+        $this->actingAs($this->employee)->get(route('umum.sienta.dashboard'))->assertRedirect(route('sienta.create'));
+    }
+
+    public function test_sienta_is_a_separate_service_opened_from_the_portal(): void
+    {
+        $this->assertSame('/sienta', route('sienta.create', absolute: false));
+        $this->get(route('portal'))->assertOk()->assertSee('href="'.route('sienta.create').'"', false);
+        $this->get(route('sienta.create'))->assertRedirect(route('login'));
+
+        // Menu MLTI tidak lagi memuat SIENTA, dan sebaliknya
+        $this->actingAs($this->umum)->get(route('dashboard'))->assertOk()->assertDontSee('SIENTA');
+        $this->actingAs($this->umum)->get(route('sienta.create'))->assertOk()
+            ->assertSee(route('portal'))->assertSee(route('umum.sienta.items'))
+            ->assertDontSee('Perangkat TI')->assertDontSee('assets/img/logo.svg');
+        $this->actingAs($this->employee)->get(route('sienta.create'))->assertOk()->assertDontSee(route('umum.sienta.items'));
+    }
+
+    public function test_old_mlti_urls_redirect_to_sienta(): void
+    {
+        $this->get('/mlti/sienta')->assertRedirect('/sienta');
+        $this->get('/mlti/sienta/riwayat/PMT-2612-0001')->assertRedirect('/sienta/riwayat/PMT-2612-0001');
+        $this->get('/mlti/umum/sienta')->assertRedirect('/sienta/kelola');
+        $this->get('/mlti/umum/sienta/laporan?tab=kartu')->assertRedirect('/sienta/kelola/laporan?tab=kartu');
     }
 }
