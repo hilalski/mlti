@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.sienta')
 @section('title', $request->kode.' | SIENTA')
 @php
     $status = $request->status;

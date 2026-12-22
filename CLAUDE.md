@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Internal services portal for BPS (Badan Pusat Statistik), built on Laravel 13 / PHP 8.3+. The root `/` is a portal landing page; the main app, **MLTI** (IT device inventory + damage-report ticketing), lives under the `/mlti` prefix alongside "general services" (SIGAP complaints, Zoom booking, "Ruang Jambi" meeting-room booking at `/mlti/ruang-jambi`, SIENTA ATK requests). UI text, flash messages and many column names are in Indonesian — keep new user-facing strings in Indonesian.
+Internal services portal for BPS (Badan Pusat Statistik), built on Laravel 13 / PHP 8.3+. The root `/` is a portal landing page; the main app, **MLTI** (IT device inventory + damage-report ticketing), lives under the `/mlti` prefix alongside "general services" (SIGAP complaints, Zoom booking, "Ruang Jambi" meeting-room booking at `/mlti/ruang-jambi`). **SIENTA** (ATK requests/inventory) is a separate service at `/sienta`, opened from the portal's "Layanan Digital" cards. UI text, flash messages and many column names are in Indonesian — keep new user-facing strings in Indonesian.
 
 ## Commands
 
@@ -31,7 +31,7 @@ Tests use in-memory SQLite (`phpunit.xml`) with `RefreshDatabase`; each test see
 
 **Roles** are integer flags on `users`, enforced by middleware aliases registered in `bootstrap/app.php`:
 - `jarkom` (`is_jarkom == 1`) → `/mlti/admin/*`: report handling/export, user & device CRUD, notifications, Zoom booking handling.
-- `umum` (`is_jarkom` or `is_umum`) → `/mlti/umum/*`: SIGAP complaints and room bookings.
+- `umum` (`is_jarkom` or `is_umum`) → `/mlti/umum/*`: SIGAP complaints and room bookings; `/sienta/kelola/*`: SIENTA.
 
 **Non-standard keys — important when writing queries/relations:**
 - `User` primary key is `nip_lama` (int, non-incrementing). All user FKs (`reported_by`, `handled_by`, `devices.id_user`) point at `nip_lama`.
@@ -40,7 +40,7 @@ Tests use in-memory SQLite (`phpunit.xml`) with `RefreshDatabase`; each test see
 - `Report` auto-generates a unique `ticket_id` (`TCK-XXXXXX`) in its `creating` hook. `device_id` is nullable (network/room reports use `id_ruang` instead). Status values: `menunggu`, `diproses`, … (`Device::activeReport()` treats the first two as open).
 - New reports notify all jarkom users via `Notifications\NewDeviceReport` (database channel + mail).
 
-**SIENTA (ATK inventory, `/mlti/sienta` + `/mlti/umum/sienta`):** employees request items (`SientaController`); Tim Umum verifies, issues stock, records receipts and procurement (`Umum\SientaAdminController`). Stock (`sienta_items.stok`) must only change through `App\Services\SientaStock` (inside a transaction): it locks the row and writes `sienta_stock_movements`, which is the source for the kartu kendali and monthly stock report. Request/procurement codes (`PMT-yymm-0001`, `PGD-yymm-001`) come from `Models\Concerns\HasSequentialCode` and are the route keys.
+**SIENTA (ATK inventory, `/sienta` + `/sienta/kelola` for Tim Umum):** has its own layout (`layouts/sienta.blade.php`, which extends `layouts.app` and overrides the `brand` and `sidebar` sections); route names are `sienta.*` / `umum.sienta.*`, and old `/mlti/...sienta` GET URLs redirect. employees request items (`SientaController`); Tim Umum verifies, issues stock, records receipts and procurement (`Umum\SientaAdminController`). Stock (`sienta_items.stok`) must only change through `App\Services\SientaStock` (inside a transaction): it locks the row and writes `sienta_stock_movements`, which is the source for the kartu kendali and monthly stock report. Request/procurement codes (`PMT-yymm-0001`, `PGD-yymm-001`) come from `Models\Concerns\HasSequentialCode` and are the route keys.
 
 **WhatsApp notifications:** a self-hosted Baileys gateway lives in `wa-gateway/` (Node, `POST /send` with bearer token; see its README). Laravel side: notification channel `'whatsapp'` (`Notifications\Channels\WhatsAppChannel`, registered in `AppServiceProvider`) → `Jobs\SendWhatsAppMessage` dispatched *after response* (falls back to the Laravel queue only if the gateway is unreachable) → `Services\WhatsAppGateway`; the gateway answers 202 and sends from its own persisted FIFO outbox, which keeps message order; config `services.whatsapp` (`WA_*` env, off unless `WA_ENABLED=true`). A notification opts in by adding `'whatsapp'` to `via()` and defining `toWhatsApp()`; users are routed by `users.no_wa` (normalized `62…` via `Support\PhoneNumber`, validated by `Rules\WhatsAppNumber`, self-editable at `/mlti/profil/whatsapp`). SIGAP: new complaint → `WA_SIGAP_GROUP` if set, otherwise each `is_umum` user; status change → reporter (`SigapStatusUpdated`). Perangkat TI: new report → `WA_JARKOM_GROUP` or each jarkom user; status change → reporter (`DeviceReportStatusUpdated`). Zoom: new booking → `WA_JARKOM_GROUP` or each jarkom user (`NewZoomBooking`); status change, incl. auto-rejected overlaps → requester (`ZoomBookingStatusUpdated`). Ruang Jambi: `RoomBookingNotification` also goes to WA — reviewer messages to `WA_RUANG_JAMBI_GROUP` or each reviewer, requester messages always personal. Messages share one layout via `Notifications\Concerns\FormatsWhatsApp` (bold emoji heading, bold code, `*Label* : value` lines, `*Link Detail*`).
 

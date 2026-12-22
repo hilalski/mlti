@@ -16,6 +16,8 @@ class UmumMiddleware
             return $next($request);
         }
 
-        return redirect()->route('dashboard')->with('error', 'Anda tidak memiliki akses ke halaman ini.');
+        $home = $request->routeIs('umum.sienta.*') ? 'sienta.create' : 'dashboard';
+
+        return redirect()->route($home)->with('error', 'Anda tidak memiliki akses ke halaman ini.');
     }
 }

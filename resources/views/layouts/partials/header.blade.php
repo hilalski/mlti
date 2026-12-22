@@ -2,9 +2,11 @@
 <header id="header" class="header fixed-top d-flex align-items-center">
 
   <div class="d-flex align-items-center justify-content-between">
+    @section('brand')
     <a href="{{ route('dashboard') }}" class="logo d-none d-xl-flex align-items-center">
       <img src="{{ asset('assets/img/logo.svg') }}" class="brand-logo" alt="MLTI">
     </a>
+    @show
     <i class="bi bi-list toggle-sidebar-btn text-white"></i>
   </div><!-- End Logo -->
 

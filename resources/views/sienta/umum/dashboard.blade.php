@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.sienta')
 @section('title', 'Dashboard Persediaan | SIENTA')
 @section('content')
     <div class="pagetitle d-flex justify-content-between align-items-end flex-wrap gap-2">
@@ -6,8 +6,8 @@
             <h1>Dashboard Persediaan</h1>
             <nav>
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
-                    <li class="breadcrumb-item active">SIENTA</li>
+                    <li class="breadcrumb-item"><a href="{{ route('sienta.create') }}">SIENTA</a></li>
+                    <li class="breadcrumb-item active">Dashboard Persediaan</li>
                 </ol>
             </nav>
         </div>

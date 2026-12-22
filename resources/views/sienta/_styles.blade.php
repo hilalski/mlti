@@ -4,6 +4,10 @@
 <link href="{{ asset('assets/css/form-controls.css') }}" rel="stylesheet">
 <script src="{{ asset('assets/js/form-controls.js') }}" defer></script>
 <style>
+    /* Menu sidebar yang sedang dibuka: lebih tegas daripada hover */
+    .sidebar-nav .nav-link.active { color: var(--text-primary) !important; font-weight: 600 !important; background: linear-gradient(135deg, rgba(255, 132, 186, .24), rgba(153, 194, 255, .24)) !important; border-left-color: var(--color-primary) !important; }
+    .sidebar-nav .nav-link.active i { color: var(--color-primary) !important; }
+
     /* Kartu statistik: vertikal agar label & nilai tidak terlipat di kolom sempit */
     .card.se-stat { padding: 16px 18px !important; margin-bottom: 0 !important; height: 100%; display: flex; flex-direction: column; gap: 10px; }
     .se-stat-icon { width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }

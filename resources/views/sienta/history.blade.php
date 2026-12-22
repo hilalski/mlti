@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.sienta')
 @section('title', 'Riwayat Permintaan Barang | SIENTA')
 @section('content')
     <div class="pagetitle d-flex justify-content-between align-items-end flex-wrap gap-2">
